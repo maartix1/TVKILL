@@ -14,17 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.redirectapps.tvkill;
+package com.redirectapps.tvkill
 
-import android.os.Bundle;
-import android.preference.PreferenceActivity;
+import android.os.Bundle
+import android.preference.PreferenceActivity
 
+class Preferences : PreferenceActivity() {
 
-public class Preferences extends PreferenceActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        addPreferencesFromResource(R.xml.preferences);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        addPreferencesFromResource(R.xml.preferences)
     }
 }
