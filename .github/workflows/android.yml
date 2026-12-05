@@ -22,5 +22,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          packages: |
+            platforms;android-37
+            build-tools;35.0.0
+            platform-tools
+
       - name: Build, run unit tests, and compile instrumentation tests
         run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug
