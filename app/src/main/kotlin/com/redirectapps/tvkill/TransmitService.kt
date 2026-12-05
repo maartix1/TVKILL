@@ -40,8 +40,13 @@ class TransmitService : Service() {
         const val NOTIFICATION_CHANNEL = "tvkill_transmission"
         val status = MutableLiveData<TransmitServiceStatus?>()
 
+        fun buildIntent(request: TransmitServiceRequest, context: Context): Intent =
+            Intent(context, TransmitService::class.java).apply {
+                putExtra(EXTRA_REQUEST, request)
+            }
+
         fun executeRequest(request: TransmitServiceRequest, context: Context) {
-            val intent = Intent(context, TransmitService::class.java).apply { putExtra(EXTRA_REQUEST, request) }
+            val intent = buildIntent(request, context)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
             else context.startService(intent)
         }
