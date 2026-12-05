@@ -22,8 +22,5 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Build, run unit tests, and compile instrumentation tests
         run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug
