@@ -13,57 +13,54 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http:></http:>//www.gnu.org/licenses/>.
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 package com.redirectapps.tvkill.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.os.Build
 import android.widget.RemoteViews
 import com.redirectapps.tvkill.*
 
 object UpdateWidget {
+    private val pendingIntentFlags: Int
+        get() = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+
     fun updateAllWidgets(context: Context) {
         updateAllWidgets(context, AppWidgetManager.getInstance(context))
     }
 
     fun updateAllWidgets(context: Context, appWidgetManager: AppWidgetManager) {
         val powerOffPendingIntent = PendingIntent.getService(
-                context,
-                PendingIntents.WIDGET_POWER_OFF,
-                TransmitService.buildIntent(
-                        TransmitServiceSendRequest(
-                                TransmitServiceAction.Off,
-                                false,
-                                null
-                        ),
-                        context
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT)
+            context,
+            PendingIntents.WIDGET_POWER_OFF,
+            TransmitService.buildIntent(
+                TransmitServiceSendRequest(TransmitServiceAction.Off, false, null),
+                context
+            ),
+            pendingIntentFlags
+        )
 
         val cancelPendingIntent = PendingIntent.getService(
-                context,
-                PendingIntents.WIDGET_CANCEL,
-                TransmitService.buildIntent(
-                        TransmitServiceCancelRequest,
-                        context
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT)
+            context,
+            PendingIntents.WIDGET_CANCEL,
+            TransmitService.buildIntent(TransmitServiceCancelRequest, context),
+            pendingIntentFlags
+        )
 
         val isRunning = TransmitService.status.value != null
 
         for (appWidgetId in Settings.with(context).getAppWidgetIds()) {
             if (isRunning) {
                 val views = RemoteViews(context.packageName, R.layout.off_widget_running)
-
                 views.setOnClickPendingIntent(R.id.killWidget, cancelPendingIntent)
-
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             } else {
                 val views = RemoteViews(context.packageName, R.layout.off_widget)
                 views.setOnClickPendingIntent(R.id.killWidget, powerOffPendingIntent)
-
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }
         }
