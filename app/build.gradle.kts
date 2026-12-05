@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.redirectapps.tvkill"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.redirectapps.tvkill"
         minSdk = 21
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 26
         versionName = "1.5.0"
 
