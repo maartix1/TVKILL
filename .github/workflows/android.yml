@@ -24,11 +24,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-
-      - name: Install required Android platforms and build-tools
-        run: |
-          sdkmanager --install "platforms;android-37" "build-tools;35.0.0" "platform-tools"
-          yes | sdkmanager --licenses || true
+        with:
+          packages: "platform-tools platforms;android-37 build-tools;35.0.0"
 
       - name: Build, run unit tests, and compile instrumentation tests
         run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug
