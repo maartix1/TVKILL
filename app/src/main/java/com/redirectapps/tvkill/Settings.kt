@@ -12,18 +12,18 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http:></http:>//www.gnu.org/licenses/>.
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 package com.redirectapps.tvkill
 
-import android.arch.lifecycle.LiveData
-import android.arch.lifecycle.MutableLiveData
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import android.content.Context
 import android.content.SharedPreferences
-import android.preference.PreferenceManager
+import androidx.preference.PreferenceManager
 import android.text.TextUtils
-import java.util.*
-import kotlin.collections.HashSet
+import java.util.Collections
+import java.util.HashSet
 
 class Settings private constructor(context: Context) {
     companion object {
@@ -31,10 +31,7 @@ class Settings private constructor(context: Context) {
 
         @Synchronized
         fun with(context: Context): Settings {
-            if (settings == null) {
-                settings = Settings(context.applicationContext)
-            }
-
+            if (settings == null) settings = Settings(context.applicationContext)
             return settings!!
         }
 
@@ -45,65 +42,53 @@ class Settings private constructor(context: Context) {
 
     private val showMuteInternal = MutableLiveData<Boolean>()
     private val additionalPatternsInternal = MutableLiveData<Boolean>()
-
     val showMute: LiveData<Boolean> = showMuteInternal
     val additionalPatterns: LiveData<Boolean> = additionalPatternsInternal
     private var appWidgetIds: Set<Int>
-    private val lock = Object()
+    private val lock = Any()
     val preferences: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     init {
-
         showMuteInternal.value = preferences.getBoolean(PREF_MUTE, false)
         additionalPatternsInternal.value = preferences.getBoolean(PREF_ADDITIONAL_PATTERNS, false)
-
         preferences.registerOnSharedPreferenceChangeListener { _, key ->
-            when {
-                PREF_MUTE == key -> showMuteInternal.setValue(preferences.getBoolean(PREF_MUTE, false))
-                PREF_ADDITIONAL_PATTERNS == key -> additionalPatternsInternal.setValue(preferences.getBoolean(PREF_ADDITIONAL_PATTERNS, false))
-                else -> {
-                    // ignore
-                }
+            when (key) {
+                PREF_MUTE -> showMuteInternal.value = preferences.getBoolean(PREF_MUTE, false)
+                PREF_ADDITIONAL_PATTERNS -> additionalPatternsInternal.value =
+                    preferences.getBoolean(PREF_ADDITIONAL_PATTERNS, false)
             }
         }
-
         appWidgetIds = Collections.unmodifiableSet(
-                HashSet<Int>(
-                        preferences.getString(PREF_WIDGET_IDS, "")
-                                .split(",")
-                                .filter { !it.isEmpty() }
-                                .map { it.toInt() }
-                )
+            HashSet(
+                preferences.getString(PREF_WIDGET_IDS, "").orEmpty()
+                    .split(",")
+                    .filter { it.isNotEmpty() }
+                    .map { it.toInt() }
+            )
         )
     }
 
-    fun getAppWidgetIds(): Set<Int> {
-        return appWidgetIds
-    }
+    fun getAppWidgetIds(): Set<Int> = appWidgetIds
 
     fun addAppWidgetIds(newIds: Collection<Int>) {
         synchronized(lock) {
-            val newIdList = HashSet<Int>(appWidgetIds)
+            val newIdList = HashSet(appWidgetIds)
             newIdList.addAll(newIds)
-
             preferences.edit()
-                    .putString(PREF_WIDGET_IDS, TextUtils.join(",", newIdList.map { it.toString() }))
-                    .apply()
-
-            this.appWidgetIds = Collections.unmodifiableSet(newIdList)
+                .putString(PREF_WIDGET_IDS, TextUtils.join(",", newIdList.map { it.toString() }))
+                .apply()
+            appWidgetIds = Collections.unmodifiableSet(newIdList)
         }
     }
 
     fun removeAppWidgetIds(newIds: Collection<Int>) {
         synchronized(lock) {
-            val newIdList = HashSet<Int>(appWidgetIds)
-            newIdList.removeAll(newIds)
-
+            val newIdList = HashSet(appWidgetIds)
+            newIdList.removeAll(newIds.toSet())
             preferences.edit()
-                    .putString(PREF_WIDGET_IDS, TextUtils.join(",", newIdList.map { it.toString() }))
-                    .apply()
-
-            this.appWidgetIds = Collections.unmodifiableSet(newIdList)
+                .putString(PREF_WIDGET_IDS, TextUtils.join(",", newIdList.map { it.toString() }))
+                .apply()
+            appWidgetIds = Collections.unmodifiableSet(newIdList)
         }
     }
 }
