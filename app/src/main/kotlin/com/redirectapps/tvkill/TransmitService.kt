@@ -63,7 +63,12 @@ class TransmitService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val request = intent?.getSerializableExtra(EXTRA_REQUEST) as? TransmitServiceRequest ?: return START_NOT_STICKY
+        @Suppress("DEPRECATION")
+        val request = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent?.getSerializableExtra(EXTRA_REQUEST, TransmitServiceRequest::class.java)
+        } else {
+            intent?.getSerializableExtra(EXTRA_REQUEST) as? TransmitServiceRequest
+        } ?: return START_NOT_STICKY
         if (request is TransmitServiceCancelRequest) {
             cancelled = true
             stopSelf()

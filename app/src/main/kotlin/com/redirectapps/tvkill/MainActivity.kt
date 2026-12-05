@@ -9,7 +9,6 @@ import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.hardware.ConsumerIrManager
 import android.net.Uri
 import android.os.Bundle
@@ -83,7 +82,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
         setupTabs()
         val ir = getSystemService(CONSUMER_IR_SERVICE) as? ConsumerIrManager
         if (ir?.hasIrEmitter() == true) {
