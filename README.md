@@ -10,6 +10,14 @@ The app basically transmits a variety of off-patterns for different TVs successi
          alt="Get it on F-Droid" height="80">
 </a>
 
+## Kotlin migration status
+
+The Preferences activity has been migrated from Java to Kotlin (Preferences.kt). The migration preserves its existing Android preference activity role and resource loading.
+
+Other Java classes have not been migrated in this pass because they are directly involved in selecting or transmitting infrared power commands. This change intentionally does not alter infrared transmission behavior, Android service behavior, permissions, or build-tool versions.
+
+**Build status:** no build or test result is claimed for this documentation update or the earlier Preferences migration. The project still uses its existing legacy Android Gradle Plugin, Gradle wrapper, Kotlin plugin, and Android Support Library versions; compatibility with current Android tooling remains unverified.
+
 ## Feedback
 If you have any suggestions or questions regarding our app, feel free to contact us!  
 contact.redirectapps@gmail.com
