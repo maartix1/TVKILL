@@ -23,13 +23,12 @@ jobs:
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: latest
-          packages: |
-            platforms;android-37
-            build-tools;35.0.0
-            platform-tools
+        uses: android-actions/setup-android@v4
+
+      - name: Install required Android platforms and build-tools
+        run: |
+          sdkmanager --install "platforms;android-37" "build-tools;35.0.0" "platform-tools"
+          yes | sdkmanager --licenses || true
 
       - name: Build, run unit tests, and compile instrumentation tests
         run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug
